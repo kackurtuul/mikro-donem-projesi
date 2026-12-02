@@ -1,0 +1,33 @@
+# MPLAB X - derleme çıktıları ve kişisel ayarlar
+**/build/
+**/dist/
+**/debug/
+**/nbproject/private/
+**/nbproject/Makefile-*
+**/nbproject/Package-*
+*.d
+*.p1
+*.lst
+*.sym
+*.cmf
+*.hxl
+*.sdb
+*.obj
+*.o
+*.elf
+*.map
+*.mk
+.generated_files/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
