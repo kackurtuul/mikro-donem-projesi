@@ -17,8 +17,10 @@
 ;--------------------------------------------------
 usart_init:
     BSF STATUS,STATUS_RP0_POSITION     ; Bank 1
-    BCF TRISC,6              ; RC6/TX cikis
-    BSF TRISC,7              ; RC7/RX giris
+    BSF TRISC,6              ; RC6/TX: datasheet geregi 1 (pini USART surer)
+    BSF TRISC,7              ; RC7/RX: 1
+                             ; Not: TRISC6=0 olursa bazi simulatorlerde (PICSimLab)
+                             ; pini PORTC surer, TX hatti hep 0'da kalir.
     MOVLW 25                 ; Baud = Fosc / (16 x (SPBRG+1))
     MOVWF SPBRG              ;      = 4 MHz / (16 x 26) = 9615 (%0.16 hata)
     MOVLW 00100100B          ; TXSTA:

@@ -146,7 +146,9 @@ class SahtePIC:
 def com_port_uzerinden_calistir(port_adi):
     import serial
     pic = SahtePIC()
-    port = serial.Serial(port_adi, 9600, timeout=0)
+    ad = port_adi if port_adi.startswith("\\\\.\\") or sys.platform != "win32" \
+        else "\\\\.\\" + port_adi
+    port = serial.Serial(ad, 9600, timeout=0)
     print(f"Sahte PIC {port_adi} uzerinde calisiyor. Durdurmak icin Ctrl+C.")
     try:
         while True:

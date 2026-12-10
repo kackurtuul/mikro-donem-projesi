@@ -141,8 +141,8 @@ LOOP:                        ; Gecikme dongusu yok, sadece bayrak kontrolu
 init:
     BSF STATUS,STATUS_RP0_POSITION     ; Bank 1
     CLRF TRISD               ; PORTD cikis (LED'ler)
-    BCF TRISC,6              ; RC6/TX cikis
-    BSF TRISC,7              ; RC7/RX giris
+    BSF TRISC,6              ; RC6/TX: datasheet geregi 1 (pini USART surer)
+    BSF TRISC,7              ; RC7/RX: 1
     MOVLW 25                 ; 9600 baud: 4 MHz / (16 x (25+1)) = 9615
     MOVWF SPBRG
     MOVLW 00100100B          ; TXSTA: TXEN=1, SYNC=0, BRGH=1
