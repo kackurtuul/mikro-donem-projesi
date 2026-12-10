@@ -17,13 +17,13 @@ Introduction to Microcomputers, 2026-27 Güz dönem projesi.
 
 - PIC16F877A, 4 MHz kristal
 - USART (RC6/RC7) + USB-UART dönüştürücü, 9600 baud
-- I2C (MSSP, RC3/RC4): LM75 sıcaklık sensörü
-- ADC: potansiyometre (AN0), LDR (AN1)
+- I2C (MSSP, RC3/RC4): DS1307 RTC modülü
+- ADC: LM35 (AN0), potansiyometre (AN1), LDR (AN2)
 - PWM: CCP1 (RC2) + Timer2, fan
 - Timer1 kesmesi: 100 ms telemetri
-- GPIO: 2 buton (RB0, RB1), 2 çıkış (RD0, RD1)
+- GPIO: 2 buton (RB0, RB1), 3 çıkış (RD0 röle, RD1 buzzer, RD2 LED)
 
-Ayrıntılar: [docs/protokol.md](docs/protokol.md)
+Ayrıntılar: [docs/protokol.md](docs/protokol.md), Assembly görevleri: [docs/assembly-gorevleri.md](docs/assembly-gorevleri.md)
 
 ## Görev dağılımı
 
@@ -31,10 +31,12 @@ Ayrıntılar: [docs/protokol.md](docs/protokol.md)
 |---|---|---|
 | | Elektronik | Temel devre, ADC/GPIO donanımı, programlayıcı |
 | | Elektronik | PWM sürücü, I2C modül, ölçümler, devre şeması |
-| | Assembly | Config, ISR + context saving, Timer1, entegrasyon |
-| | Assembly | USART, paket ayrıştırıcı, I2C sürücüsü |
-| | Python | Seri port katmanı, protokol, hata yönetimi |
-| | Python | GUI, grafikler, simülatör, rapor koordinasyonu |
+| | Bilgisayar (Kişi 1) | Assembly: config, ISR + context saving, Timer1, ana döngü, entegrasyon |
+| | Bilgisayar (Kişi 2) | Assembly: USART, protokol, paket ayrıştırıcı |
+| | Bilgisayar (Kişi 3) | Assembly: ADC, GPIO, PWM |
+| | Bilgisayar (Kişi 4) | Assembly: I2C, DS1307 RTC |
+
+Python arayüzü Assembly modülleri çalışır hale gelince 4 bilgisayarcı arasında ayrıca dağıtılacak.
 
 ## Takvim
 

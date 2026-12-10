@@ -24,6 +24,7 @@ __pycache__/
 *.pyc
 venv/
 .venv/
+gui/kayitlar/
 
 # Editör / işletim sistemi
 .vscode/
