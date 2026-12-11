@@ -44,10 +44,17 @@ usart_init:
 ;   (bir byte 9600 baud'da ~1 ms surer).
 ;--------------------------------------------------
 usart_gonder:
-    BTFSS PIR1,PIR1_TXIF_POSITION      ; TXIF=1: TXREG bos
-    GOTO usart_gonder
-    MOVWF TXREG
+    MOVWF TXREG              ; Byte'i gonder
+    BSF STATUS,STATUS_RP0_POSITION     ; Bank 1 (TXSTA)
+tx_bekle:
+    BTFSS TXSTA,TXSTA_TRMT_POSITION    ; TRMT=1: byte tamamen cikti
+    GOTO tx_bekle
+    BCF STATUS,STATUS_RP0_POSITION     ; Bank 0
     RETURN
+    ; Not: TXIF yerine TRMT bekleniyor. TXIF'i bekleyen surum gercek cipte ve
+    ; MPLAB simulatorunde calisiyordu, ama PICSimLab'da ilk byte'ta takiliyordu
+    ; (init'teki CLRF PIR1 sonrasi TXIF bir daha kurulmuyordu).
+    ; W degismez; kesme gelirse ISR kendisi Bank 0'a gecer.
 ;}
 
 ;--------------------------------------------------

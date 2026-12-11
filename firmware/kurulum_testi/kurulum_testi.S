@@ -174,9 +174,12 @@ init:
 ; void usart_gonder(char W){  W'deki byte'i gonderir
 ;--------------------------------------------------
 usart_gonder:
-    BTFSS PIR1,PIR1_TXIF_POSITION      ; TXREG bos mu?
-    GOTO usart_gonder
-    MOVWF TXREG
+    MOVWF TXREG              ; Byte'i gonder
+    BSF STATUS,STATUS_RP0_POSITION     ; Bank 1 (TXSTA)
+tx_bekle:
+    BTFSS TXSTA,TXSTA_TRMT_POSITION    ; TRMT=1: byte tamamen cikti
+    GOTO tx_bekle
+    BCF STATUS,STATUS_RP0_POSITION     ; Bank 0
     RETURN
 ;}
 

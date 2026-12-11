@@ -107,10 +107,11 @@
 ; BUTON YONU  (!!! DEMODAN ONCE KONTROL ET !!!)
 ;   Gercek devre: butonlar PORTB pull-up ile, basiliyken pin = 0.
 ;                 -> asagidaki satir YORUM olmali (basina ; koy).
-;   PICSimLab:    buton parcasi basiliyken pin = 1 veriyor.
-;                 -> asagidaki satir ACIK olmali.
+;   PICSimLab PICGenios karti: gercek devre gibi (pull-up) -> YORUM.
+;   PICSimLab gpboard + Spare parts butonu: basiliyken pin = 1
+;                 -> asagidaki satirin basindaki ; kaldirilmali.
 ;--------------------------------------------------
-    #define BUTON_AKTIF_YUKSEK
+    ;#define BUTON_AKTIF_YUKSEK
 
 ;--------------------------------------------------
 ; Sabitler
