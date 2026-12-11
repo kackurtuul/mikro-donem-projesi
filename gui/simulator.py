@@ -8,8 +8,8 @@ PIC'teki firmware'in davranisini Python'da taklit eder:
 Iki kullanim sekli:
   1) Arayuzde port olarak "SIMULATOR" secilir (seri.py bunu kullanir).
   2) com0com ile gercek bir seri port uzerinden:
-         python simulator.py COM11
-     Arayuz de COM10'a baglanir. Boylece seri port katmani da test edilir.
+         python simulator.py COM5
+     Arayuz de COM6'ya baglanir. Boylece seri port katmani da test edilir.
 """
 import sys
 import threading
@@ -162,6 +162,6 @@ def com_port_uzerinden_calistir(port_adi):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print("Kullanim: python simulator.py COM11")
+        print("Kullanim: python simulator.py COM5")
         sys.exit(1)
     com_port_uzerinden_calistir(sys.argv[1])

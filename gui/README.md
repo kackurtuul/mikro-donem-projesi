@@ -19,14 +19,45 @@ python -m unittest test_protokol test_simulator
 
 ## PICSimLab ile kullanım (com0com)
 
-1. com0com ile sanal bir port çifti oluştur: örneğin COM10 ↔ COM11.
-2. PICSimLab'ın ana penceresinde seri port olarak COM10'u seç. Kodu yükle, simülasyonu başlat.
-3. `python arayuz.py` → port **COM11** → Bağlan.
+Denenmiş ve çalışan düzen: **PICSimLab 0.9.3 + PICGenios kartı + com0com 2.2.2.0**.
 
-Arayüzü PICSimLab olmadan ama gerçek bir seri port üzerinden denemek için sahte PIC'i COM10'da çalıştır, arayüzü COM11'e bağla:
+### 1. com0com (sanal kablo)
+
+- **2.2.2.0 x64 signed** sürümünü kur (`com0com-2.2.2.0-x64-fre-signed.zip`). 3.0 sürümü imzasız; Windows'ta Bellek Bütünlüğü açıksa sürücüsü yüklenmez.
+- Setup programında çifti **COM5 ↔ COM6** olarak adlandır. PICSimLab COM10 ve üstünü açamıyor. Çiftin GUI tarafında (COM6) "emulate baud rate" kapalı kalabilir, "enable buffer overrun" açık olsun.
+- pyserial com0com portlarını kendisi listelemiyor; `seri.py` bunları kayıt defterinden (`HARDWARE\DEVICEMAP\SERIALCOMM`) okur, o yüzden listede görünürler.
+
+### 2. PICSimLab
+
+- **0.9.3** kullan. 0.9.2'de seri porttan veri gelmiyor.
+- **Board: PICGenios**, mikrodenetleyici PIC16F877A, saat **4 MHz**. gpboard seri portu hiç açmıyor, onunla çalışmaz.
+- **File → Configure**: seri port **COM5**. DTR/RTS reset kapalı olsun.
+- Kartın sağdaki DIP anahtarlarından **P1, P2 ve TEMP**'i kapat; bu sensörleri Spare parts'tan kendimiz bağlıyoruz.
+- **Modules → Spare parts**:
+
+| Parça | Bağlantı | Ne için |
+|---|---|---|
+| LM35 | OUT → RA0 | sıcaklık (kaydırıcıyla değiştirilir) |
+| Potansiyometre | → RA1 | sunucu yükü |
+| LDR | A0 → RA2 | kapak (aydınlık = açık) |
+
+- Butonlar kartın kendisinde: **RB0 = kapı**, **RB1 = acil**. Pull-up'lı oldukları için firmware'de `BUTON_AKTIF_YUKSEK` kapalı kalmalı (`tanimlar.inc`).
+- Fan: kartın **COOLER**'ı (RC2 / PWM). Röle, buzzer ve alarm LED'i PORTD LED'lerinde (D0, D1, D2), D3 kalp atışı.
+- Spare parts'ta VTerm varsa kaldır; RC6/RC7 hattını meşgul edebilir.
+- Kurulumu **File → Save Workspace** ile `.pzw` olarak kaydet, bir daha baştan kurma.
+
+### 3. Arayüz
+
+`python arayuz.py` → port **COM6** → Bağlan. Paket sayacı artmalı, "Hatalı" 0 kalmalı.
+
+PICSimLab yavaşladığında paketler gecikebilir; arayüz 2.5 saniye paket gelmezse "VERİ YOK" der.
+
+### PICSimLab olmadan sanal port denemesi
+
+Sahte PIC'i COM5'te çalıştır, arayüzü COM6'ya bağla:
 
 ```
-python simulator.py COM10
+python simulator.py COM5
 ```
 
 ## Dosyalar
@@ -42,12 +73,12 @@ python simulator.py COM10
 ## Arayüzün özellikleri
 
 - **Anlık değerler:** sıcaklık, fan %, sunucu yükü (pot), ışık (LDR), RTC saati, mod, kapı, kapak, acil, çıkışlar.
-- **Alarm şeridi:** NORMAL (yeşil), ALARM (yanıp sönen kırmızı), VERİ YOK (gri, 1 saniye paket gelmezse).
+- **Alarm şeridi:** NORMAL (yeşil), ALARM (yanıp sönen kırmızı), VERİ YOK (gri, 2.5 saniye paket gelmezse). Alarmda sebep de yazılır.
 - **Grafik:** son 60 saniyenin sıcaklığı (25/30/35/40 eşik çizgileriyle) ve fan hızı.
 - **Kontroller:**
   - Otomatik/Manuel mod.
   - Fan hızı ve çıkışlar sadece manuel modda açılır. PIC de otomatik modda bu komutları reddeder.
-  - Mod değişikliği PIC'ten gelen telemetriyle onaylanır; ekranda PIC'in gerçek durumu görünür.
+  - Mod değişikliği PIC'ten gelen telemetriyle onaylanır; ekranda PIC'in gerçek durumu görünür. Çıkış kutuları da her zaman PIC'in gerçek çıkışlarını gösterir (örneğin acil durdurma bir komutu ezerse).
   - RTC saat ayarı, "PC saatini yaz".
 - **Olay günlüğü:** alarm başlangıcı ve sebebi, alarm bitişi, mod değişimi, RTC hatası, bağlantı olayları, gönderilen komutlar.
 - **CSV kaydı:** `kayitlar/` klasörüne zaman damgalı dosya (rapordaki grafikler için).
