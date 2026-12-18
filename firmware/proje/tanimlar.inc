@@ -16,6 +16,7 @@
 ;--------------------------------------------------
     bayraklar       EQU 0x20    ; Sistem bayraklari (asagida)
     kalp_sayac      EQU 0x21    ; Kalp atisi LED'i icin tick sayaci
+    sim_sicaklik    EQU 0x22    ; PC simulasyon sicakligi, 0xFF = kapali (LM35 kullan)
 
     ; bayraklar bitleri:
     ;   TICK        Timer1: 100 ms gecti
@@ -112,6 +113,26 @@
 ;                 -> asagidaki satirin basindaki ; kaldirilmali.
 ;--------------------------------------------------
     ;#define BUTON_AKTIF_YUKSEK
+
+;--------------------------------------------------
+; ROLE YONU
+;   Gercek devredeki 5V role karti TERS mantikli: IN = 0 iken role ceker.
+;   -> asagidaki satir ACIK olmali. RD0 pine ters yazilir,
+;      cikislar/telemetri yine mantiksal durumu gosterir (1 = role acik).
+;   PICSimLab'da RD0 LED'i dogrudan izlenecekse satiri yorum yap.
+;--------------------------------------------------
+    #define ROLE_AKTIF_DUSUK
+
+;--------------------------------------------------
+; SICAKLIK SENSORU
+;   SENSOR_NTC acik: AN0'da NTC bolucu (5V - NTC - AN0 - ~1k - GND).
+;   Kapali: LM35 (10 mV/C).
+;   NTC_ORTAM_ADC: oda sicakliginda (NTC_ORTAM_C) okunan 8 bit ADC.
+;   18 Ara olcum: AN0 = 1.76 V -> 1.76 / 5 x 255 = 90
+;--------------------------------------------------
+    #define SENSOR_NTC
+    NTC_ORTAM_ADC   EQU 90
+    NTC_ORTAM_C     EQU 22
 
 ;--------------------------------------------------
 ; Sabitler

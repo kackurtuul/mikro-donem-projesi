@@ -157,6 +157,7 @@ rx_son_al:
 ;   'M' VAL: 0 manuel, 1 otomatik
 ;   'H' VAL: RTC saat (0-23)
 ;   'D' VAL: RTC dakika (0-59)
+;   'T' VAL: simulasyon sicakligi (0-99), 255 = kapat (LM35'e don)
 ;   Bilinmeyen komut yok sayilir.
 ;--------------------------------------------------
 komut_isle:
@@ -181,6 +182,10 @@ komut_isle:
     XORLW 'D'
     BTFSC STATUS,STATUS_Z_POSITION
     GOTO kmt_dakika
+    MOVF komut_cmd,W
+    XORLW 'T'
+    BTFSC STATUS,STATUS_Z_POSITION
+    GOTO kmt_sim
     RETURN
 
 kmt_pwm:
@@ -206,6 +211,11 @@ kmt_mod:
     RETURN
 kmt_manuel:
     BCF MOD_OTO
+    RETURN
+
+kmt_sim:
+    MOVF komut_val,W
+    MOVWF sim_sicaklik
     RETURN
 
 kmt_saat:

@@ -21,6 +21,8 @@ KMT_CIKIS = ord("O")    # VAL: bit0 role, bit1 buzzer, bit2 alarm LED (sadece ma
 KMT_MOD = ord("M")      # VAL: 0 manuel, 1 otomatik
 KMT_SAAT = ord("H")     # VAL: 0-23
 KMT_DAKIKA = ord("D")   # VAL: 0-59 (saniye sifirlanir)
+KMT_SIM = ord("T")      # VAL: 0-99 simulasyon sicakligi, 255 = kapali (sensor)
+SIM_KAPALI = 255
 
 
 def bcd_coz(deger: int) -> int:

@@ -110,18 +110,76 @@ lm35_donustur:
     RETURN
 ;}
 
+#ifdef SENSOR_NTC
+;--------------------------------------------------
+; char ntc_donustur(char W){   W = 8 bit ADC -> W = derece C
+;   Oda sicakliginda (NTC_ORTAM_C) okunan deger NTC_ORTAM_ADC.
+;   25 C civarinda egim ~2.7 adim/C -> C = ORTAM + (ADC - REF) x 3/8
+;   x 3/8 = x/4 + x/8 (tasma olmadan). Sonuc 0-99 arasina sinirlanir.
+;--------------------------------------------------
+ntc_donustur:
+    MOVWF adc_gecici
+    MOVLW NTC_ORTAM_ADC
+    SUBWF adc_gecici,F       ; adc_gecici = ADC - REF, C = 1 ise >= 0
+    BTFSS STATUS,STATUS_C_POSITION
+    GOTO ntc_soguk
+    CALL ntc_uc_sekiz        ; W = fark x 3/8
+    ADDLW NTC_ORTAM_C
+    MOVWF adc_gecici
+    SUBLW 99                 ; 99 - T, C = 0 ise T > 99
+    BTFSS STATUS,STATUS_C_POSITION
+    RETLW 99
+    MOVF adc_gecici,W
+    RETURN
+ntc_soguk:
+    COMF adc_gecici,F
+    INCF adc_gecici,F        ; |fark|
+    CALL ntc_uc_sekiz        ; W = |fark| x 3/8
+    SUBLW NTC_ORTAM_C        ; W = ORTAM - W, C = 0 ise negatif
+    BTFSS STATUS,STATUS_C_POSITION
+    RETLW 0
+    RETURN
+
+ntc_uc_sekiz:                ; W = adc_gecici/4 + adc_gecici/8
+    BCF STATUS,STATUS_C_POSITION
+    RRF adc_gecici,F
+    BCF STATUS,STATUS_C_POSITION
+    RRF adc_gecici,F         ; x/4
+    MOVF adc_gecici,W
+    MOVWF adc_kanal          ; adc_kanal burada bos, gecici olarak kullan
+    BCF STATUS,STATUS_C_POSITION
+    RRF adc_gecici,W         ; x/8
+    ADDWF adc_kanal,W
+    RETURN
+#endif
+
 ;--------------------------------------------------
 ; void sensorleri_oku(){   100 ms'de bir ana donguden
 ;--------------------------------------------------
 sensorleri_oku:
+#ifdef SENSOR_NTC
+    MOVLW 0                  ; AN0: NTC bolucu (5V - NTC - AN0 - R - GND)
+    CALL adc_8bit
+    CALL ntc_donustur
+#else
     MOVLW 0                  ; AN0: LM35
     CALL adc_oku
     CALL lm35_donustur
+#endif
     MOVWF sicaklik
 
     MOVLW 1                  ; AN1: potansiyometre
     CALL adc_8bit
     MOVWF pot
+
+; Simulasyon: PC'den T komutu geldiyse (sim_sicaklik != 0xFF)
+;   LM35 yerine o deger kullanilir. Demoda sensor arizasina karsi yedek.
+    INCF sim_sicaklik,W      ; 0xFF + 1 = 0 -> Z = 1: simulasyon kapali
+    BTFSC STATUS,STATUS_Z_POSITION
+    GOTO sim_yok
+    MOVF sim_sicaklik,W
+    MOVWF sicaklik
+sim_yok:
 
     MOVLW 2                  ; AN2: LDR
     CALL adc_8bit

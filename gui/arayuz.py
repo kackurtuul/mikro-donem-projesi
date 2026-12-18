@@ -21,7 +21,7 @@ from tkinter import messagebox, ttk
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 
-from protokol import KMT_CIKIS, KMT_DAKIKA, KMT_MOD, KMT_PWM, KMT_SAAT
+from protokol import KMT_CIKIS, KMT_DAKIKA, KMT_MOD, KMT_PWM, KMT_SAAT, KMT_SIM, SIM_KAPALI
 from seri import SeriBaglanti, portlari_listele
 
 GRAFIK_SANIYE = 60
@@ -200,7 +200,7 @@ class Arayuz:
         self.sicaklik_yazi = tk.Label(k, text="--", bg=KART, fg=YAZI,
                                       font=(YAZI_TIPI, 30, "bold"))
         self.sicaklik_yazi.pack(anchor="w")
-        self.sicaklik_alt = tk.Label(k, text="LM35", bg=KART, fg=SOLUK, font=(YAZI_TIPI, 9))
+        self.sicaklik_alt = tk.Label(k, text="NTC", bg=KART, fg=SOLUK, font=(YAZI_TIPI, 9))
         self.sicaklik_alt.pack(anchor="w")
         tk.Frame(ust_satir, bg=ARKA, width=10).pack(side="left")
         k = self._kart(ust_satir, "RTC saati", side="left", fill="both", expand=True)
@@ -316,6 +316,23 @@ class Arayuz:
             kutu.pack(anchor="w", pady=1)
             self.cikis_kutular.append(kutu)
 
+        # Sıcaklık simülasyonu (sensör arızasına karşı yedek)
+        k = self._kart(sag, "Sıcaklık simülasyonu", fill="x", pady=(10, 0))
+        self.sim_acik = tk.BooleanVar(value=False)
+        self.sim_secim = tk.IntVar(value=25)
+        sim_satir = tk.Frame(k, bg=KART)
+        sim_satir.pack(fill="x")
+        ttk.Checkbutton(sim_satir, text="Sensör yerine kullan", variable=self.sim_acik,
+                        command=self._sim_gonder).pack(side="left")
+        self.sim_yazi = tk.Label(sim_satir, text="25 °C", bg=KART, fg=YAZI,
+                                 font=(YAZI_TIPI, 11, "bold"))
+        self.sim_yazi.pack(side="right")
+        sim_kaydirici = ttk.Scale(k, from_=0, to=60, variable=self.sim_secim,
+                                  command=lambda _: self.sim_yazi.config(
+                                      text=f"{self.sim_secim.get()} °C"))
+        sim_kaydirici.pack(fill="x")
+        sim_kaydirici.bind("<ButtonRelease-1>", lambda _: self._sim_gonder())
+
         # RTC
         k = self._kart(sag, "RTC saat ayarı", fill="x", pady=(10, 0))
         saat_cerceve = tk.Frame(k, bg=KART)
@@ -423,6 +440,13 @@ class Arayuz:
         yuzde = self.fan_secim.get()
         self.gonder(KMT_PWM, round(yuzde * 255 / 100), f"fan %{yuzde}")
 
+    def _sim_gonder(self):
+        if self.sim_acik.get():
+            derece = self.sim_secim.get()
+            self.gonder(KMT_SIM, derece, f"simülasyon {derece} °C")
+        else:
+            self.gonder(KMT_SIM, SIM_KAPALI, "simülasyon kapalı (sensör)")
+
     def _cikis_gonder(self):
         deger = sum(int(v.get()) << i for i, v in enumerate(self.cikis_secim))
         adlar = [ad for ad, v in zip(("röle", "buzzer", "LED"), self.cikis_secim) if v.get()]
@@ -523,7 +547,7 @@ class Arayuz:
         kademe = ("kritik" if t.sicaklik >= 40 else "fan tam" if t.sicaklik >= 35 else
                   "fan orta" if t.sicaklik >= 30 else "fan düşük" if t.sicaklik >= 25 else
                   "serin, fan kapalı")
-        self.sicaklik_alt.config(text=f"LM35  ·  {kademe}")
+        self.sicaklik_alt.config(text=f"NTC  ·  {kademe}")
         self.saat_yazi.config(text=t.saat_metni, fg=KIRMIZI if t.rtc_hata else YAZI)
         self.mod_yazi.config(text=("RTC HATASI  ·  " if t.rtc_hata else "") +
                              ("OTOMATİK MOD" if t.otomatik else "MANUEL MOD"),

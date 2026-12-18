@@ -7,7 +7,7 @@ USART, 9600 baud, 8N1. Sabit uzunluklu binary paketler. Sahibi: Assembly Kişi 2
 | Byte | Alan | Açıklama |
 |---|---|---|
 | 0 | `0xAA` | Başlangıç |
-| 1 | TEMP | LM35 sıcaklık (°C, tam kısım) |
+| 1 | TEMP | Sıcaklık (°C, tam kısım; NTC ya da simülasyon) |
 | 2 | POT | Potansiyometre (0–255) |
 | 3 | LDR | LDR (0–255). Yüksek = karanlık, düşük = aydınlık |
 | 4 | GPIO_IN | bit0 = RB0 (kapı), bit1 = RB1 (acil) |
@@ -36,5 +36,6 @@ USART, 9600 baud, 8N1. Sabit uzunluklu binary paketler. Sahibi: Assembly Kişi 2
 | `'M'` | 0 / 1 | Mod: 0 manuel, 1 otomatik |
 | `'H'` | 0–23 | RTC saatini ayarla |
 | `'D'` | 0–59 | RTC dakikasını ayarla (saniye sıfırlanır) |
+| `'T'` | 0–99, 255 | Sıcaklık simülasyonu: sensör yerine bu değer kullanılır; 255 = kapalı (sensöre dön) |
 
 Checksum tutmazsa ya da bitiş byte'ı yanlışsa paket atılır.

@@ -114,6 +114,8 @@ init_temizle:
 
     CLRF bayraklar
     CLRF kalp_sayac
+    MOVLW 0xFF
+    MOVWF sim_sicaklik       ; Simulasyon kapali baslar
     BSF MOD_OTO              ; Acilista otomatik mod
 
     ; Modulleri baslat

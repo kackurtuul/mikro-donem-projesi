@@ -12,6 +12,9 @@
 ; void gpio_init(){
 ;--------------------------------------------------
 gpio_init:
+#ifdef ROLE_AKTIF_DUSUK
+    BSF PORTD,0              ; Cikis olmadan once RD0 = 1: ters role kapali baslar
+#endif
     BSF STATUS,STATUS_RP0_POSITION     ; Bank 1
     BCF OPTION_REG,OPTION_REG_nRBPU_POSITION  ; RBPU = 0: PORTB pull-up'lari acik
     BSF TRISB,0              ; RB0 giris
@@ -20,8 +23,13 @@ gpio_init:
     BCF TRISD,1              ; RD1 cikis (buzzer)
     BCF TRISD,2              ; RD2 cikis (alarm LED)
     BCF STATUS,STATUS_RP0_POSITION     ; Bank 0
+#ifdef ROLE_AKTIF_DUSUK
+    MOVLW 11111001B
+    ANDWF PORTD,F            ; RD1-RD2 = 0, RD0 = 1 kalir (role kapali)
+#else
     MOVLW 11111000B
     ANDWF PORTD,F            ; RD0-RD2 = 0, digerlerine dokunma
+#endif
     CLRF btn_onceki
     CLRF buton_durum
     RETURN
@@ -63,6 +71,9 @@ cikis_yaz:
     MOVWF gpio_gecici
     MOVF cikislar,W
     ANDLW 00000111B          ; Sadece bit0-2
+#ifdef ROLE_AKTIF_DUSUK
+    XORLW 00000001B          ; Ters role: mantiksal 1 -> RD0 = 0
+#endif
     IORWF gpio_gecici,W      ; Birlestir
     MOVWF PORTD
     RETURN

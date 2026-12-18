@@ -18,7 +18,7 @@ Introduction to Microcomputers, 2026-27 Güz dönem projesi.
 - PIC16F877A, 4 MHz kristal
 - USART (RC6/RC7) + USB-UART dönüştürücü, 9600 baud
 - I2C (MSSP, RC3/RC4): DS1307 RTC modülü
-- ADC: LM35 (AN0), potansiyometre (AN1), LDR (AN2)
+- ADC: NTC termistör (AN0), potansiyometre (AN1), LDR (AN2). LM35 desteği kodda duruyor (`tanimlar.inc` içinde `SENSOR_NTC` kapatılırsa).
 - PWM: CCP1 (RC2) + Timer2, fan
 - Timer1 kesmesi: 100 ms telemetri
 - GPIO: 2 buton (RB0, RB1), 3 çıkış (RD0 röle, RD1 buzzer, RD2 LED)

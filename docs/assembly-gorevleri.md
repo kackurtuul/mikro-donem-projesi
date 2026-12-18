@@ -16,7 +16,7 @@ MPLAB X projesinde **Source Files'a sadece `main.S` eklenir**; `.inc` dosyaları
 | `timer.inc` | Kişi 1 | Timer1 (100 ms tick) |
 | `kontrol.inc` | Kişi 1 | Otomatik mod, alarm, acil durdurma, kalp atışı LED'i (RD3) |
 | `usart.inc` | Kişi 2 | USART, telemetri paketi, komut paketi ayrıştırıcı |
-| `adc.inc` | Kişi 3 | ADC, LM35 / pot / LDR okuma |
+| `adc.inc` | Kişi 3 | ADC, NTC / pot / LDR okuma |
 | `gpio.inc` | Kişi 3 | Butonlar (debounce), çıkışlar |
 | `pwm.inc` | Kişi 3 | CCP1 + Timer2, fan hızı |
 | `i2c.inc` | Kişi 4 | MSSP I2C master sürücüsü |
@@ -71,8 +71,10 @@ MPLAB X projesinde **Source Files'a sadece `main.S` eklenir**; `.inc` dosyaları
 **Yazılacaklar:**
 - **adc_init:** AN0, AN1, AN2 analog; diğer pinler dijital (ADCON1). 10 bit, sağa yaslı.
 - **adc_oku:** W'deki kanalı seçer, kısa bir bekleme (acquisition, birkaç µs; föydeki 500 ms'lik bekleme **değil**) sonra dönüşüm yapar, sonucu döndürür.
-- **sensorleri_oku:** LM35 (AN0), pot (AN1), LDR (AN2) okur, ortak değişkenlere yazar.
-  - LM35 dönüşümü: 10 bit ve 5V referansla `°C ≈ ADC / 2` (yaklaşık; daha hassas istenirse föy 7'deki Vref+ yöntemi).
+- **sensorleri_oku:** NTC (AN0), pot (AN1), LDR (AN2) okur, ortak değişkenlere yazar.
+  - NTC dönüşümü (`ntc_donustur`): bölücü 5V - NTC - AN0 - ~1k - GND. Oda sıcaklığındaki okuma (`NTC_ORTAM_ADC` @ `NTC_ORTAM_C`) referans alınır, `°C = ORTAM + (ADC8 - REF) × 3/8`.
+  - LM35 dönüşümü (`SENSOR_NTC` kapalıyken): 10 bit ve 5V referansla `°C ≈ ADC / 2`.
+  - Simülasyon: PC'den `T` komutu gelirse (`sim_sicaklik` ≠ 255) sensör yerine o değer kullanılır.
 - **gpio_init:** RB0, RB1 giriş (PORTB dahili pull-up'ları açık, OPTION_REG'de RBPU). RD0, RD1, RD2 çıkış.
 - **butonlari_oku:** Debounce ile (tick sayarak, gecikme döngüsü olmadan). Sonucu `buton_durum`'a yazar.
 - **cikis_yaz:** `cikislar` değişkeninin bit0–2'sini RD0–RD2'ye yazar. RD3'e dokunmaz (Kişi 1'in kalp atışı LED'i); `gpio_init`'te de TRISD'nin sadece bit0–2'si değiştirilir.
@@ -125,7 +127,7 @@ Herkes sadece kendi aralığını kullanır. Daha fazla yer gerekirse Kişi 1'e 
 
 | Pin | Görev | Modül |
 |---|---|---|
-| RA0/AN0 | LM35 | Kişi 3 |
+| RA0/AN0 | NTC (bölücü) | Kişi 3 |
 | RA1/AN1 | Potansiyometre (güç tüketimi / nem) | Kişi 3 |
 | RA2/AN2 | LDR (kapak / ışık) | Kişi 3 |
 | RB0, RB1 | Butonlar (kapı sensörü, acil durdurma) | Kişi 3 |
