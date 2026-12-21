@@ -4,10 +4,10 @@
 Kart yoksa port olarak SIMULATOR seçilir.
 
 Yerleşim:
-  - Üst şerit: başlık, port seçimi, bağlan/kes, bağlantı durumu, paket sayacı
+  - Üst şerit: başlık, CSV kaydı, port seçimi, bağlan/kes, bağlantı durumu, paket sayacı
   - Sol: alarm şeridi (sebepleriyle), değer kartları, durum göstergeleri
   - Orta: son 60 saniyenin sıcaklık ve fan grafiği
-  - Sağ: kontroller (mod, fan, çıkışlar, RTC saati, CSV kaydı)
+  - Sağ: kontroller (mod, fan, çıkışlar, simülasyon, RTC saati)
   - Alt: olay günlüğü (+ simülatör paneli)
 """
 import csv
@@ -130,6 +130,8 @@ class Arayuz:
         s.configure("TCheckbutton", background=KART)
         s.map("TCheckbutton", background=[("disabled", KART), ("active", KART)],
               foreground=[("disabled", GRI)])
+        s.configure("Ust.TCheckbutton", background=BASLIK_ARKA, foreground="white")
+        s.map("Ust.TCheckbutton", background=[("active", BASLIK_ARKA)])
         s.configure("TRadiobutton", background=KART)
         s.configure("Horizontal.TScale", background=KART, troughcolor="#dfe5ec")
         s.configure("Ust.TCombobox", padding=3)
@@ -176,6 +178,11 @@ class Arayuz:
         self.port_secim.pack(side="right", padx=6)
         tk.Label(sag, text="Port", bg=BASLIK_ARKA, fg="white",
                  font=(YAZI_TIPI, 10)).pack(side="right")
+        self.kayit_secim = tk.BooleanVar()
+        self.kayit_kutu = ttk.Checkbutton(sag, text="CSV'ye kaydet", style="Ust.TCheckbutton",
+                                          variable=self.kayit_secim,
+                                          command=self._kayit_ac_kapat)
+        self.kayit_kutu.pack(side="right", padx=(0, 18))
         self._portlari_yenile()
 
     def _deger_paneli(self, ust):
@@ -348,12 +355,6 @@ class Arayuz:
         self.saat_dugme.pack(fill="x", pady=2)
         self.pc_saat_dugme = ttk.Button(k, text="PC saatini yaz", command=self._pc_saati_gonder)
         self.pc_saat_dugme.pack(fill="x")
-
-        # Kayıt
-        k = self._kart(sag, "Kayıt", fill="x", pady=(10, 0))
-        self.kayit_secim = tk.BooleanVar()
-        ttk.Checkbutton(k, text="CSV'ye kaydet", variable=self.kayit_secim,
-                        command=self._kayit_ac_kapat).pack(anchor="w", pady=(4, 0))
 
     def _gunluk_paneli(self, ust):
         self.alt_cerceve = tk.Frame(ust, bg=ARKA)
